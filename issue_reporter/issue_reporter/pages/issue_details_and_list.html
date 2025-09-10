@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Issue Details and List - Issue Reporter</title>
+    <link rel="stylesheet" href="../css/main.css" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+<script type="module" src="https://static.rocket.new/rocket-web.js?_cfg=https%3A%2F%2Fissuerepo2013back.builtwithrocket.new&_be=https%3A%2F%2Fapplication.rocket.new&_v=0.1.8"></script>
+</head>
+<body class="bg-background min-h-screen">
+    <!-- Header Navigation -->
+    <header class="bg-primary shadow-custom-medium sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <svg class="h-8 w-8 text-accent" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                        </svg>
+                    </div>
+                    <div class="ml-3">
+                        <h1 class="text-xl font-heading font-semibold text-white">Issue Reporter</h1>
+                    </div>
+                </div>
+
+                <!-- Navigation -->
+                <nav class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="issue_reporting_form.html" class="text-accent hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200">
+                            Report Issue
+                        </a>
+                        <a href="issue_details_and_list.html" class="bg-secondary text-white px-3 py-2 rounded-md text-sm font-medium">
+                            View Issues
+                        </a>
+                    </div>
+                </nav>
+
+                <!-- Mobile menu button -->
+                <div class="md:hidden">
+                    <button type="button" class="text-accent hover:text-white focus:outline-none focus:text-white" onclick="toggleMobileMenu()">
+                        <i class="fas fa-bars h-6 w-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation -->
+        <div id="mobile-menu" class="md:hidden hidden bg-secondary">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="issue_reporting_form.html" class="text-accent hover:text-white block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200">
+                    Report Issue
+                </a>
+                <a href="issue_details_and_list.html" class="bg-primary text-white block px-3 py-2 rounded-md text-base font-medium">
+                    View Issues
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Page Header -->
+        <section class="mb-8">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h1 class="text-3xl md:text-4xl font-heading font-bold text-primary mb-2">
+                        Issue Management
+                    </h1>
+                    <p class="text-lg text-text-secondary">
+                        View, search, and manage submitted issue reports
+                    </p>
+                </div>
+                <div class="mt-4 sm:mt-0">
+                    <a href="issue_reporting_form.html" class="btn-primary flex items-center">
+                        <i class="fas fa-plus mr-2"></i>
+                        Report New Issue
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Statistics Cards -->
+        <section class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="card text-center">
+                <div class="text-2xl font-bold text-primary" id="totalIssues">0</div>
+                <div class="text-sm text-text-secondary mt-1">Total Issues</div>
+            </div>
+            <div class="card text-center">
+                <div class="text-2xl font-bold text-warning" id="openIssues">0</div>
+                <div class="text-sm text-text-secondary mt-1">Open Issues</div>
+            </div>
+            <div class="card text-center">
+                <div class="text-2xl font-bold text-secondary" id="inProgressIssues">0</div>
+                <div class="text-sm text-text-secondary mt-1">In Progress</div>
+            </div>
+            <div class="card text-center">
+                <div class="text-2xl font-bold text-success" id="resolvedIssues">0</div>
+                <div class="text-sm text-text-secondary mt-1">Resolved</div>
+            </div>
+        </section>
+
+        <!-- Search and Filter Controls -->
+        <section class="card mb-8">
+            <div class="flex flex-col lg:flex-row gap-4">
+                <!-- Search Bar -->
+                <div class="flex-1">
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-search text-text-secondary"></i>
+                        </div>
+                        <input type="text" id="searchInput" class="form-input pl-10" placeholder="Search issues by title, description, or ID..." onkeyup="filterIssues()" />
+                    </div>
+                </div>
+
+                <!-- Filter Controls -->
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <!-- Category Filter -->
+                    <div class="min-w-0 sm:w-48">
+                        <select id="categoryFilter" class="form-input" onchange="filterIssues()">
+                            <option value>All Categories</option>
+                            <option value="technical">Technical Issue</option>
+                            <option value="ui-ux">UI/UX Problem</option>
+                            <option value="performance">Performance Issue</option>
+                            <option value="security">Security Concern</option>
+                            <option value="feature-request">Feature Request</option>
+                            <option value="bug">Bug Report</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <!-- Priority Filter -->
+                    <div class="min-w-0 sm:w-32">
+                        <select id="priorityFilter" class="form-input" onchange="filterIssues()">
+                            <option value>All Priorities</option>
+                            <option value="high">High</option>
+                            <option value="medium">Medium</option>
+                            <option value="low">Low</option>
+                        </select>
+                    </div>
+
+                    <!-- Status Filter -->
+                    <div class="min-w-0 sm:w-32">
+                        <select id="statusFilter" class="form-input" onchange="filterIssues()">
+                            <option value>All Status</option>
+                            <option value="Open">Open</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Resolved">Resolved</option>
+                            <option value="Closed">Closed</option>
+                        </select>
+                    </div>
+
+                    <!-- Clear Filters -->
+                    <button onclick="clearFilters()" class="bg-surface text-text-secondary px-4 py-3 rounded-lg font-medium hover:bg-ocean-100 transition-colors duration-200 flex items-center justify-center">
+                        <i class="fas fa-times mr-2"></i>
+                        Clear
+                    </button>
+                </div>
+            </div>
+
+            <!-- Results Count -->
+            <div class="mt-4 pt-4 border-t border-custom">
+                <div class="flex items-center justify-between text-sm text-text-secondary">
+                    <span id="resultsCount">Showing 0 of 0 issues</span>
+                    <div class="flex items-center gap-4">
+                        <button onclick="exportIssues()" class="text-secondary hover:text-primary transition-colors duration-200">
+                            <i class="fas fa-download mr-1"></i>
+                            Export
+                        </button>
+                        <button onclick="refreshIssues()" class="text-secondary hover:text-primary transition-colors duration-200">
+                            <i class="fas fa-sync-alt mr-1"></i>
+                            Refresh
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Issues List -->
+        <section class="card">
+            <!-- Desktop Table View -->
+            <div class="hidden lg:block overflow-x-auto">
+                <table class="min-w-full divide-y divide-custom">
+                    <thead class="bg-ocean-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider cursor-pointer hover:bg-ocean-100 transition-colors duration-200" onclick="sortIssues('id')">
+                                Issue ID
+                                <i class="fas fa-sort ml-1 opacity-50"></i>
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider cursor-pointer hover:bg-ocean-100 transition-colors duration-200" onclick="sortIssues('title')">
+                                Title
+                                <i class="fas fa-sort ml-1 opacity-50"></i>
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider cursor-pointer hover:bg-ocean-100 transition-colors duration-200" onclick="sortIssues('category')">
+                                Category
+                                <i class="fas fa-sort ml-1 opacity-50"></i>
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider cursor-pointer hover:bg-ocean-100 transition-colors duration-200" onclick="sortIssues('priority')">
+                                Priority
+                                <i class="fas fa-sort ml-1 opacity-50"></i>
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider cursor-pointer hover:bg-ocean-100 transition-colors duration-200" onclick="sortIssues('status')">
+                                Status
+                                <i class="fas fa-sort ml-1 opacity-50"></i>
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider cursor-pointer hover:bg-ocean-100 transition-colors duration-200" onclick="sortIssues('submittedAt')">
+                                Submitted
+                                <i class="fas fa-sort ml-1 opacity-50"></i>
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">
+                                Actions
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody id="issuesTableBody" class="bg-white divide-y divide-custom">
+                        <!-- Table rows will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Mobile Card View -->
+            <div class="lg:hidden" id="issuesCardView">
+                <!-- Cards will be populated by JavaScript -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="text-center py-12 hidden">
+                <div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-ocean-100 mb-4">
+                    <i class="fas fa-inbox text-2xl text-text-secondary"></i>
+                </div>
+                <h3 class="text-lg font-heading font-semibold text-primary mb-2">No Issues Found</h3>
+                <p class="text-text-secondary mb-6">
+                    <span id="emptyStateMessage">No issues have been submitted yet.</span>
+                </p>
+                <a href="issue_reporting_form.html" class="btn-primary">
+                    <i class="fas fa-plus mr-2"></i>
+                    Report Your First Issue
+                </a>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="text-center py-12 hidden">
+                <div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-ocean-100 mb-4">
+                    <i class="fas fa-spinner fa-spin text-2xl text-secondary"></i>
+                </div>
+                <h3 class="text-lg font-heading font-semibold text-primary mb-2">Loading Issues...</h3>
+                <p class="text-text-secondary">Please wait while we fetch your issues.</p>
+            </div>
+        </section>
+
+        <!-- Issue Detail Modal -->
+        <div id="issueDetailModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+            <div class="bg-white rounded-lg max-w-4xl w-full max-h-screen overflow-y-auto animate-fade-in">
+                <!-- Modal Header -->
+                <div class="sticky top-0 bg-white border-b border-custom px-6 py-4 flex items-center justify-between">
+                    <div class="flex items-center">
+                        <h2 class="text-xl font-heading font-semibold text-primary">Issue Details</h2>
+                        <span id="modalIssueId" class="ml-3 font-mono text-sm text-text-secondary bg-ocean-50 px-2 py-1 rounded"></span>
+                    </div>
+                    <button onclick="closeIssueDetail()" class="text-text-secondary hover:text-primary transition-colors duration-200">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+
+                <!-- Modal Content -->
+                <div class="p-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <!-- Main Content -->
+                        <div class="lg:col-span-2 space-y-6">
+                            <!-- Issue Title and Description -->
+                            <div>
+                                <div class="flex items-start justify-between mb-4">
+                                    <h3 id="modalIssueTitle" class="text-2xl font-heading font-semibold text-primary"></h3>
+                                    <div class="flex items-center gap-2 ml-4">
+                                        <span id="modalIssuePriority" class="status-indicator"></span>
+                                        <span id="modalIssueStatus" class="status-indicator"></span>
+                                    </div>
+                                </div>
+                                <div class="prose max-w-none">
+                                    <p id="modalIssueDescription" class="text-text-primary whitespace-pre-wrap"></p>
+                                </div>
+                            </div>
+
+                            <!-- Steps to Reproduce -->
+                            <div id="stepsSection" class="hidden">
+                                <h4 class="text-lg font-heading font-semibold text-primary mb-3">Steps to Reproduce</h4>
+                                <div class="bg-ocean-50 rounded-lg p-4">
+                                    <pre id="modalStepsToReproduce" class="text-text-primary whitespace-pre-wrap font-sans"></pre>
+                                </div>
+                            </div>
+
+                            <!-- Environment Details -->
+                            <div id="environmentSection" class="hidden">
+                                <h4 class="text-lg font-heading font-semibold text-primary mb-3">Environment Details</h4>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div class="bg-ocean-50 rounded-lg p-4">
+                                        <div class="text-sm text-text-secondary mb-1">Browser</div>
+                                        <div id="modalBrowser" class="font-medium text-text-primary"></div>
+                                    </div>
+                                    <div class="bg-ocean-50 rounded-lg p-4">
+                                        <div class="text-sm text-text-secondary mb-1">Device/OS</div>
+                                        <div id="modalDevice" class="font-medium text-text-primary"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Status Update Section (Admin) -->
+                            <div class="border-t border-custom pt-6">
+                                <h4 class="text-lg font-heading font-semibold text-primary mb-3">Update Status</h4>
+                                <div class="flex flex-col sm:flex-row gap-3">
+                                    <select id="statusUpdateSelect" class="form-input flex-1">
+                                        <option value="Open">Open</option>
+                                        <option value="In Progress">In Progress</option>
+                                        <option value="Resolved">Resolved</option>
+                                        <option value="Closed">Closed</option>
+                                    </select>
+                                    <button onclick="updateIssueStatus()" class="btn-secondary">
+                                        <i class="fas fa-save mr-2"></i>
+                                        Update Status
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sidebar -->
+                        <div class="space-y-6">
+                            <!-- Issue Metadata -->
+                            <div class="card">
+                                <h4 class="text-lg font-heading font-semibold text-primary mb-4">Issue Information</h4>
+                                <div class="space-y-3">
+                                    <div>
+                                        <div class="text-sm text-text-secondary">Category</div>
+                                        <div id="modalIssueCategory" class="font-medium text-text-primary capitalize"></div>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm text-text-secondary">Submitted</div>
+                                        <div id="modalSubmittedAt" class="font-medium text-text-primary"></div>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm text-text-secondary">Last Updated</div>
+                                        <div id="modalLastUpdated" class="font-medium text-text-primary"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Contact Information -->
+                            <div class="card">
+                                <h4 class="text-lg font-heading font-semibold text-primary mb-4">Contact Information</h4>
+                                <div class="space-y-3">
+                                    <div>
+                                        <div class="text-sm text-text-secondary">Name</div>
+                                        <div id="modalFullName" class="font-medium text-text-primary"></div>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm text-text-secondary">Email</div>
+                                        <div id="modalEmail" class="font-medium text-text-primary">
+                                            <a href="#" class="text-secondary hover:text-primary transition-colors duration-200"></a>
+                                        </div>
+                                    </div>
+                                    <div id="phoneSection" class="hidden">
+                                        <div class="text-sm text-text-secondary">Phone</div>
+                                        <div id="modalPhone" class="font-medium text-text-primary"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Quick Actions -->
+                            <div class="card">
+                                <h4 class="text-lg font-heading font-semibold text-primary mb-4">Quick Actions</h4>
+                                <div class="space-y-3">
+                                    <button onclick="contactReporter()" class="w-full bg-secondary text-white px-4 py-2 rounded-lg font-medium hover:bg-accent transition-colors duration-200 flex items-center justify-center">
+                                        <i class="fas fa-envelope mr-2"></i>
+                                        Contact Reporter
+                                    </button>
+                                    <button onclick="duplicateIssue()" class="w-full bg-surface text-text-primary px-4 py-2 rounded-lg font-medium hover:bg-ocean-100 transition-colors duration-200 flex items-center justify-center">
+                                        <i class="fas fa-copy mr-2"></i>
+                                        Duplicate Issue
+                                    </button>
+                                    <button onclick="exportSingleIssue()" class="w-full bg-surface text-text-primary px-4 py-2 rounded-lg font-medium hover:bg-ocean-100 transition-colors duration-200 flex items-center justify-center">
+                                        <i class="fas fa-download mr-2"></i>
+                                        Export Details
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-primary text-white mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="text-center">
+                <p class="text-accent">&copy; 2025 Issue Reporter. All Rights Reserved.</p>
+                <p class="text-sm text-ocean-300 mt-2">
+                    Helping you track and resolve issues efficiently.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let allIssues = [];
+        let filteredIssues = [];
+        let currentSortField = 'submittedAt';
+        let currentSortDirection = 'desc';
+        let selectedIssue = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadIssues();
+            generateMockData();
+        });
+
+        function loadIssues() {
+            showLoadingState();
+            
+            // Simulate loading delay
+            setTimeout(() => {
+                const storedIssues = localStorage.getItem('issues');
+                allIssues = storedIssues ? JSON.parse(storedIssues) : [];
+                
+                if (allIssues.length === 0) {
+                    generateMockData();
+                }
+                
+                filteredIssues = [...allIssues];
+                updateStatistics();
+                renderIssues();
+                hideLoadingState();
+            }, 800);
+        }
+
+        function generateMockData() {
+            if (allIssues.length > 0) return;
+
+            const mockIssues = [
+                {
+                    id: 'ISS-1704902400000-123',
+                    issueTitle: 'Login page not responsive on mobile devices',
+                    issueDescription: 'The login form elements are not properly aligned on mobile devices, making it difficult for users to enter their credentials. The submit button is partially cut off on smaller screens.',
+                    issueCategory: 'ui-ux',
+                    priority: 'high',
+                    status: 'Open',
+                    fullName: 'Sarah Johnson',
+                    email: 'sarah.johnson@example.com',
+                    phone: '(555) 123-4567',
+                    browser: 'Chrome 118.0',
+                    device: 'iPhone 15',
+                    stepsToReproduce: '1. Open the application on mobile device\n2. Navigate to login page\n3. Try to enter credentials\n4. Notice alignment issues',
+                    submittedAt: '2025-01-10T14:30:00.000Z'
+                },
+                {
+                    id: 'ISS-1704988800000-456',
+                    issueTitle: 'Database connection timeout during peak hours',
+                    issueDescription: 'Users are experiencing frequent timeout errors when trying to access the application during peak usage hours (9 AM - 11 AM). This affects productivity and user experience significantly.',
+                    issueCategory: 'technical',
+                    priority: 'high',
+                    status: 'In Progress',
+                    fullName: 'Michael Chen',
+                    email: 'michael.chen@example.com',
+                    phone: '(555) 987-6543',
+                    browser: 'Firefox 119.0',
+                    device: 'Windows 11',
+                    stepsToReproduce: '1. Access application between 9-11 AM\n2. Try to load any data-heavy page\n3. Wait for timeout error\n4. Retry multiple times',
+                    submittedAt: '2025-01-09T09:15:00.000Z'
+                },
+                {
+                    id: 'ISS-1705075200000-789',
+                    issueTitle: 'Export feature missing for quarterly reports',
+                    issueDescription: 'The quarterly reports section lacks an export functionality. Users need to be able to export reports in PDF and Excel formats for external sharing and archival purposes.',
+                    issueCategory: 'feature-request',
+                    priority: 'medium',
+                    status: 'Open',
+                    fullName: 'Emily Rodriguez',
+                    email: 'emily.rodriguez@example.com',
+                    phone: '',
+                    browser: 'Safari 17.0',
+                    device: 'macOS Sonoma',
+                    stepsToReproduce: '1. Navigate to Reports section\n2. Select Quarterly Reports\n3. Look for export options\n4. Notice missing export functionality',
+                    submittedAt: '2025-01-08T16:45:00.000Z'
+                },
+                {
+                    id: 'ISS-1705161600000-012',
+                    issueTitle: 'Slow page load times on dashboard',
+                    issueDescription: 'The main dashboard takes significantly longer to load compared to other pages. Load times exceed 8 seconds on average, which impacts user experience and productivity.',
+                    issueCategory: 'performance',
+                    priority: 'medium',
+                    status: 'Resolved',
+                    fullName: 'David Thompson',
+                    email: 'david.thompson@example.com',
+                    phone: '(555) 456-7890',
+                    browser: 'Edge 118.0',
+                    device: 'Windows 10',
+                    stepsToReproduce: '1. Log into the application\n2. Navigate to main dashboard\n3. Measure load time\n4. Compare with other pages',
+                    submittedAt: '2025-01-07T11:20:00.000Z'
+                },
+                {
+                    id: 'ISS-1705248000000-345',
+                    issueTitle: 'Search functionality returns incorrect results',
+                    issueDescription: 'The search feature in the main navigation is returning irrelevant results and missing exact matches. This makes it difficult for users to find the information they need quickly.',
+                    issueCategory: 'bug',
+                    priority: 'high',
+                    status: 'Open',
+                    fullName: 'Lisa Wang',
+                    email: 'lisa.wang@example.com',
+                    phone: '(555) 234-5678',
+                    browser: 'Chrome 118.0',
+                    device: 'Ubuntu 22.04',
+                    stepsToReproduce: '1. Use the search bar in navigation\n2. Enter specific keywords\n3. Review search results\n4. Notice incorrect or missing results',
+                    submittedAt: '2025-01-06T13:10:00.000Z'
+                }
+            ];
+
+            allIssues = mockIssues;
+            localStorage.setItem('issues', JSON.stringify(allIssues));
+            filteredIssues = [...allIssues];
+        }
+
+        function updateStatistics() {
+            const total = allIssues.length;
+            const open = allIssues.filter(issue => issue.status === 'Open').length;
+            const inProgress = allIssues.filter(issue => issue.status === 'In Progress').length;
+            const resolved = allIssues.filter(issue => issue.status === 'Resolved').length;
+
+            document.getElementById('totalIssues').textContent = total;
+            document.getElementById('openIssues').textContent = open;
+            document.getElementById('inProgressIssues').textContent = inProgress;
+            document.getElementById('resolvedIssues').textContent = resolved;
+        }
+
+        function renderIssues() {
+            const tableBody = document.getElementById('issuesTableBody');
+            const cardView = document.getElementById('issuesCardView');
+            const emptyState = document.getElementById('emptyState');
+            const resultsCount = document.getElementById('resultsCount');
+
+            // Update results count
+            resultsCount.textContent = `Showing ${filteredIssues.length} of ${allIssues.length} issues`;
+
+            if (filteredIssues.length === 0) {
+                tableBody.innerHTML = '';
+                cardView.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                
+                const hasFilters = document.getElementById('searchInput').value || 
+                                 document.getElementById('categoryFilter').value || 
+                                 document.getElementById('priorityFilter').value || 
+                                 document.getElementById('statusFilter').value;
+                
+                document.getElementById('emptyStateMessage').textContent = hasFilters 
+                    ? 'No issues match your current filters.' 
+                    : 'No issues have been submitted yet.';
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            // Sort issues
+            const sortedIssues = [...filteredIssues].sort((a, b) => {
+                let aValue = a[currentSortField];
+                let bValue = b[currentSortField];
+
+                if (currentSortField === 'submittedAt') {
+                    aValue = new Date(aValue);
+                    bValue = new Date(bValue);
+                }
+
+                if (currentSortDirection === 'asc') {
+                    return aValue > bValue ? 1 : -1;
+                } else {
+                    return aValue < bValue ? 1 : -1;
+                }
+            });
+
+            // Render desktop table
+            tableBody.innerHTML = sortedIssues.map(issue => `
+                <tr class="hover:bg-ocean-50 cursor-pointer transition-colors duration-200" onclick="openIssueDetail('${issue.id}')">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="font-mono text-sm text-secondary">${issue.id}</div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="text-sm font-medium text-text-primary">${issue.issueTitle}</div>
+                        <div class="text-sm text-text-secondary truncate max-w-xs">${issue.issueDescription}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-ocean-100 text-ocean-800 capitalize">
+                            ${issue.issueCategory.replace('-', ' ')}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        ${getPriorityBadge(issue.priority)}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        ${getStatusBadge(issue.status)}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-text-secondary">
+                        ${formatDate(issue.submittedAt)}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button onclick="event.stopPropagation(); openIssueDetail('${issue.id}')" class="text-secondary hover:text-primary transition-colors duration-200">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+
+            // Render mobile cards
+            cardView.innerHTML = sortedIssues.map(issue => `
+                <div class="card mb-4 cursor-pointer hover:shadow-custom-medium transition-all duration-200" onclick="openIssueDetail('${issue.id}')">
+                    <div class="flex items-start justify-between mb-3">
+                        <div class="flex-1">
+                            <h3 class="font-medium text-text-primary mb-1">${issue.issueTitle}</h3>
+                            <p class="text-sm text-text-secondary line-clamp-2">${issue.issueDescription}</p>
+                        </div>
+                        <div class="ml-4 flex flex-col items-end gap-2">
+                            ${getPriorityBadge(issue.priority)}
+                            ${getStatusBadge(issue.status)}
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between text-sm text-text-secondary">
+                        <div class="flex items-center gap-4">
+                            <span class="font-mono">${issue.id}</span>
+                            <span class="capitalize">${issue.issueCategory.replace('-', ' ')}</span>
+                        </div>
+                        <span>${formatDate(issue.submittedAt)}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getPriorityBadge(priority) {
+            const badges = {
+                high: '<span class="status-indicator status-error">High Priority</span>',
+                medium: '<span class="status-indicator status-warning">Medium Priority</span>',
+                low: '<span class="status-indicator status-success">Low Priority</span>'
+            };
+            return badges[priority] || badges.low;
+        }
+
+        function getStatusBadge(status) {
+            const badges = {
+                'Open': '<span class="status-indicator status-error">Open</span>',
+                'In Progress': '<span class="status-indicator status-warning">In Progress</span>',
+                'Resolved': '<span class="status-indicator status-success">Resolved</span>',
+                'Closed': '<span class="status-indicator bg-ocean-100 text-ocean-800">Closed</span>'
+            };
+            return badges[status] || badges['Open'];
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function filterIssues() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const priorityFilter = document.getElementById('priorityFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+
+            filteredIssues = allIssues.filter(issue => {
+                const matchesSearch = !searchTerm || 
+                    issue.issueTitle.toLowerCase().includes(searchTerm) ||
+                    issue.issueDescription.toLowerCase().includes(searchTerm) ||
+                    issue.id.toLowerCase().includes(searchTerm) ||
+                    issue.fullName.toLowerCase().includes(searchTerm);
+
+                const matchesCategory = !categoryFilter || issue.issueCategory === categoryFilter;
+                const matchesPriority = !priorityFilter || issue.priority === priorityFilter;
+                const matchesStatus = !statusFilter || issue.status === statusFilter;
+
+                return matchesSearch && matchesCategory && matchesPriority && matchesStatus;
+            });
+
+            renderIssues();
+        }
+
+        function clearFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('categoryFilter').value = '';
+            document.getElementById('priorityFilter').value = '';
+            document.getElementById('statusFilter').value = '';
+            
+            filteredIssues = [...allIssues];
+            renderIssues();
+        }
+
+        function sortIssues(field) {
+            if (currentSortField === field) {
+                currentSortDirection = currentSortDirection === 'asc' ? 'desc' : 'asc';
+            } else {
+                currentSortField = field;
+                currentSortDirection = 'asc';
+            }
+            renderIssues();
+        }
+
+        function openIssueDetail(issueId) {
+            selectedIssue = allIssues.find(issue => issue.id === issueId);
+            if (!selectedIssue) return;
+
+            // Populate modal with issue data
+            document.getElementById('modalIssueId').textContent = selectedIssue.id;
+            document.getElementById('modalIssueTitle').textContent = selectedIssue.issueTitle;
+            document.getElementById('modalIssueDescription').textContent = selectedIssue.issueDescription;
+            document.getElementById('modalIssueCategory').textContent = selectedIssue.issueCategory.replace('-', ' ');
+            document.getElementById('modalSubmittedAt').textContent = formatDate(selectedIssue.submittedAt);
+            document.getElementById('modalLastUpdated').textContent = formatDate(selectedIssue.submittedAt);
+            document.getElementById('modalFullName').textContent = selectedIssue.fullName;
+            
+            const emailLink = document.querySelector('#modalEmail a');
+            emailLink.textContent = selectedIssue.email;
+            emailLink.href = `mailto:${selectedIssue.email}`;
+
+            // Priority and status badges
+            document.getElementById('modalIssuePriority').outerHTML = getPriorityBadge(selectedIssue.priority);
+            document.getElementById('modalIssueStatus').outerHTML = getStatusBadge(selectedIssue.status);
+
+            // Optional fields
+            if (selectedIssue.phone) {
+                document.getElementById('modalPhone').textContent = selectedIssue.phone;
+                document.getElementById('phoneSection').classList.remove('hidden');
+            } else {
+                document.getElementById('phoneSection').classList.add('hidden');
+            }
+
+            if (selectedIssue.stepsToReproduce) {
+                document.getElementById('modalStepsToReproduce').textContent = selectedIssue.stepsToReproduce;
+                document.getElementById('stepsSection').classList.remove('hidden');
+            } else {
+                document.getElementById('stepsSection').classList.add('hidden');
+            }
+
+            if (selectedIssue.browser || selectedIssue.device) {
+                document.getElementById('modalBrowser').textContent = selectedIssue.browser || 'Not specified';
+                document.getElementById('modalDevice').textContent = selectedIssue.device || 'Not specified';
+                document.getElementById('environmentSection').classList.remove('hidden');
+            } else {
+                document.getElementById('environmentSection').classList.add('hidden');
+            }
+
+            // Set status update select
+            document.getElementById('statusUpdateSelect').value = selectedIssue.status;
+
+            // Show modal
+            document.getElementById('issueDetailModal').classList.remove('hidden');
+            document.getElementById('issueDetailModal').classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeIssueDetail() {
+            document.getElementById('issueDetailModal').classList.add('hidden');
+            document.getElementById('issueDetailModal').classList.remove('flex');
+            document.body.style.overflow = 'auto';
+            selectedIssue = null;
+        }
+
+        function updateIssueStatus() {
+            if (!selectedIssue) return;
+
+            const newStatus = document.getElementById('statusUpdateSelect').value;
+            
+            // Update the issue in the array
+            const issueIndex = allIssues.findIndex(issue => issue.id === selectedIssue.id);
+            if (issueIndex !== -1) {
+                allIssues[issueIndex].status = newStatus;
+                selectedIssue.status = newStatus;
+                
+                // Update localStorage
+                localStorage.setItem('issues', JSON.stringify(allIssues));
+                
+                // Update UI
+                updateStatistics();
+                filterIssues();
+                
+                // Update modal status badge
+                document.getElementById('modalIssueStatus').outerHTML = getStatusBadge(newStatus);
+                
+                // Show success message
+                alert('Issue status updated successfully!');
+            }
+        }
+
+        function contactReporter() {
+            if (selectedIssue) {
+                window.location.href = `mailto:${selectedIssue.email}?subject=Regarding Issue: ${selectedIssue.issueTitle}&body=Hello ${selectedIssue.fullName},%0D%0A%0D%0AThank you for reporting the issue "${selectedIssue.issueTitle}" (ID: ${selectedIssue.id}).%0D%0A%0D%0ABest regards,%0D%0ASupport Team`;
+            }
+        }
+
+        function duplicateIssue() {
+            if (selectedIssue) {
+                // Create a copy of the issue data for the form
+                const issueData = {
+                    issueTitle: `[DUPLICATE] ${selectedIssue.issueTitle}`,
+                    issueDescription: selectedIssue.issueDescription,
+                    issueCategory: selectedIssue.issueCategory,
+                    priority: selectedIssue.priority,
+                    fullName: selectedIssue.fullName,
+                    email: selectedIssue.email,
+                    phone: selectedIssue.phone || '',
+                    browser: selectedIssue.browser || '',
+                    device: selectedIssue.device || '',
+                    stepsToReproduce: selectedIssue.stepsToReproduce || ''
+                };
+                
+                // Store as draft
+                localStorage.setItem('issueDraft', JSON.stringify(issueData));
+                
+                // Navigate to form
+                window.location.href = 'issue_reporting_form.html';
+            }
+        }
+
+        function exportSingleIssue() {
+            if (!selectedIssue) return;
+            
+            const issueData = {
+                'Issue ID': selectedIssue.id,
+                'Title': selectedIssue.issueTitle,
+                'Description': selectedIssue.issueDescription,
+                'Category': selectedIssue.issueCategory.replace('-', ' '),
+                'Priority': selectedIssue.priority,
+                'Status': selectedIssue.status,
+                'Reporter Name': selectedIssue.fullName,
+                'Reporter Email': selectedIssue.email,
+                'Reporter Phone': selectedIssue.phone || 'Not provided',
+                'Browser': selectedIssue.browser || 'Not specified',
+                'Device': selectedIssue.device || 'Not specified',
+                'Steps to Reproduce': selectedIssue.stepsToReproduce || 'Not provided',
+                'Submitted At': formatDate(selectedIssue.submittedAt)
+            };
+            
+            const csvContent = Object.entries(issueData)
+                .map(([key, value]) => `"${key}","${value.replace(/"/g, '""')}"`)
+                .join('\n');
+            
+            downloadCSV(csvContent, `issue-${selectedIssue.id}.csv`);
+        }
+
+        function exportIssues() {
+            if (filteredIssues.length === 0) {
+                alert('No issues to export');
+                return;
+            }
+            
+            const headers = ['Issue ID', 'Title', 'Category', 'Priority', 'Status', 'Reporter', 'Email', 'Submitted'];
+            const csvContent = [
+                headers.join(','),
+                ...filteredIssues.map(issue => [
+                    issue.id,
+                    `"${issue.issueTitle.replace(/"/g, '""')}"`,
+                    issue.issueCategory.replace('-', ' '),
+                    issue.priority,
+                    issue.status,
+                    `"${issue.fullName.replace(/"/g, '""')}"`,
+                    issue.email,
+                    formatDate(issue.submittedAt)
+                ].join(','))
+            ].join('\n');
+            
+            downloadCSV(csvContent, `issues-export-${new Date().toISOString().split('T')[0]}.csv`);
+        }
+
+        function downloadCSV(content, filename) {
+            const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', filename);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function refreshIssues() {
+            showLoadingState();
+            setTimeout(() => {
+                loadIssues();
+            }, 500);
+        }
+
+        function showLoadingState() {
+            document.getElementById('loadingState').classList.remove('hidden');
+            document.getElementById('emptyState').classList.add('hidden');
+            document.getElementById('issuesTableBody').innerHTML = '';
+            document.getElementById('issuesCardView').innerHTML = '';
+        }
+
+        function hideLoadingState() {
+            document.getElementById('loadingState').classList.add('hidden');
+        }
+
+        function toggleMobileMenu() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('issueDetailModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeIssueDetail();
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && !document.getElementById('issueDetailModal').classList.contains('hidden')) {
+                closeIssueDetail();
+            }
+        });
+    </script>
+<script id="dhws-dataInjector" src="../public/dhws-data-injector.js"></script>
+</body>
+</html>

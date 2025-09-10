@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Issue Reporting Form - Issue Reporter</title>
+    <link rel="stylesheet" href="../css/main.css" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+<script type="module" src="https://static.rocket.new/rocket-web.js?_cfg=https%3A%2F%2Fissuerepo2013back.builtwithrocket.new&_be=https%3A%2F%2Fapplication.rocket.new&_v=0.1.8"></script>
+</head>
+<body class="bg-background min-h-screen">
+    <!-- Header Navigation -->
+    <header class="bg-primary shadow-custom-medium sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <svg class="h-8 w-8 text-accent" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                        </svg>
+                    </div>
+                    <div class="ml-3">
+                        <h1 class="text-xl font-heading font-semibold text-white">Issue Reporter</h1>
+                    </div>
+                </div>
+
+                <!-- Navigation -->
+                <nav class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="issue_reporting_form.html" class="bg-secondary text-white px-3 py-2 rounded-md text-sm font-medium">
+                            Report Issue
+                        </a>
+                        <a href="issue_details_and_list.html" class="text-accent hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200">
+                            View Issues
+                        </a>
+                    </div>
+                </nav>
+
+                <!-- Mobile menu button -->
+                <div class="md:hidden">
+                    <button type="button" class="text-accent hover:text-white focus:outline-none focus:text-white" onclick="toggleMobileMenu()">
+                        <i class="fas fa-bars h-6 w-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation -->
+        <div id="mobile-menu" class="md:hidden hidden bg-secondary">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="issue_reporting_form.html" class="bg-primary text-white block px-3 py-2 rounded-md text-base font-medium">
+                    Report Issue
+                </a>
+                <a href="issue_details_and_list.html" class="text-accent hover:text-white block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200">
+                    View Issues
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Page Header -->
+        <section class="mb-8">
+            <div class="text-center">
+                <h1 class="text-3xl md:text-4xl font-heading font-bold text-primary mb-4">
+                    Report an Issue
+                </h1>
+                <p class="text-lg text-text-secondary max-w-2xl mx-auto">
+                    Help us improve by reporting any problems or issues you've encountered. 
+                    Your feedback is valuable to us.
+                </p>
+            </div>
+        </section>
+
+        <!-- Issue Reporting Form -->
+        <section class="card max-w-3xl mx-auto">
+            <form id="issueForm" class="space-y-6">
+                <!-- Form Header -->
+                <div class="border-b border-custom pb-4">
+                    <h2 class="text-xl font-heading font-semibold text-primary flex items-center">
+                        <i class="fas fa-exclamation-triangle text-warning mr-3"></i>
+                        Issue Details
+                    </h2>
+                    <p class="text-sm text-text-secondary mt-1">
+                        Please provide as much detail as possible to help us resolve your issue quickly.
+                    </p>
+                </div>
+
+                <!-- Issue Title -->
+                <div>
+                    <label for="issueTitle" class="form-label">
+                        Issue Title <span class="text-error">*</span>
+                    </label>
+                    <input type="text" id="issueTitle" name="issueTitle" class="form-input" placeholder="Brief description of the issue" required maxlength="100" />
+                    <div id="titleError" class="text-error text-sm mt-1 hidden"></div>
+                    <div class="text-xs text-text-secondary mt-1">
+                        <span id="titleCount">0</span>/100 characters
+                    </div>
+                </div>
+
+                <!-- Issue Description -->
+                <div>
+                    <label for="issueDescription" class="form-label">
+                        Detailed Description <span class="text-error">*</span>
+                    </label>
+                    <textarea id="issueDescription" name="issueDescription" rows="6" class="form-input resize-y" placeholder="Please describe the issue in detail, including steps to reproduce, expected behavior, and actual behavior..." required maxlength="1000"></textarea>
+                    <div id="descriptionError" class="text-error text-sm mt-1 hidden"></div>
+                    <div class="text-xs text-text-secondary mt-1">
+                        <span id="descriptionCount">0</span>/1000 characters
+                    </div>
+                </div>
+
+                <!-- Category and Priority Row -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Category Selection -->
+                    <div>
+                        <label for="issueCategory" class="form-label">
+                            Category <span class="text-error">*</span>
+                        </label>
+                        <select id="issueCategory" name="issueCategory" class="form-input" required>
+                            <option value>Select a category</option>
+                            <option value="technical">Technical Issue</option>
+                            <option value="ui-ux">UI/UX Problem</option>
+                            <option value="performance">Performance Issue</option>
+                            <option value="security">Security Concern</option>
+                            <option value="feature-request">Feature Request</option>
+                            <option value="bug">Bug Report</option>
+                            <option value="other">Other</option>
+                        </select>
+                        <div id="categoryError" class="text-error text-sm mt-1 hidden"></div>
+                    </div>
+
+                    <!-- Priority Level -->
+                    <div>
+                        <label class="form-label">
+                            Priority Level <span class="text-error">*</span>
+                        </label>
+                        <div class="space-y-3 mt-2">
+                            <label class="flex items-center">
+                                <input type="radio" name="priority" value="low" class="text-success focus:ring-accent h-4 w-4" />
+                                <span class="ml-3 text-sm">
+                                    <span class="font-medium text-success">Low</span> - Minor issue, no immediate impact
+                                </span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="radio" name="priority" value="medium" class="text-warning focus:ring-accent h-4 w-4" />
+                                <span class="ml-3 text-sm">
+                                    <span class="font-medium text-warning">Medium</span> - Moderate impact on functionality
+                                </span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="radio" name="priority" value="high" class="text-error focus:ring-accent h-4 w-4" />
+                                <span class="ml-3 text-sm">
+                                    <span class="font-medium text-error">High</span> - Critical issue requiring immediate attention
+                                </span>
+                            </label>
+                        </div>
+                        <div id="priorityError" class="text-error text-sm mt-1 hidden"></div>
+                    </div>
+                </div>
+
+                <!-- Contact Information Section -->
+                <div class="border-t border-custom pt-6">
+                    <h3 class="text-lg font-heading font-semibold text-primary mb-4 flex items-center">
+                        <i class="fas fa-user text-secondary mr-3"></i>
+                        Contact Information
+                    </h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Full Name -->
+                        <div>
+                            <label for="fullName" class="form-label">
+                                Full Name <span class="text-error">*</span>
+                            </label>
+                            <input type="text" id="fullName" name="fullName" class="form-input" placeholder="Your full name" required />
+                            <div id="nameError" class="text-error text-sm mt-1 hidden"></div>
+                        </div>
+
+                        <!-- Email Address -->
+                        <div>
+                            <label for="email" class="form-label">
+                                Email Address <span class="text-error">*</span>
+                            </label>
+                            <input type="email" id="email" name="email" class="form-input" placeholder="your.email@example.com" required />
+                            <div id="emailError" class="text-error text-sm mt-1 hidden"></div>
+                        </div>
+                    </div>
+
+                    <!-- Phone Number (Optional) -->
+                    <div class="mt-6">
+                        <label for="phone" class="form-label">
+                            Phone Number (Optional)
+                        </label>
+                        <input type="tel" id="phone" name="phone" class="form-input" placeholder="(555) 123-4567" />
+                    </div>
+                </div>
+
+                <!-- Additional Information -->
+                <div class="border-t border-custom pt-6">
+                    <h3 class="text-lg font-heading font-semibold text-primary mb-4 flex items-center">
+                        <i class="fas fa-info-circle text-accent mr-3"></i>
+                        Additional Information
+                    </h3>
+                    
+                    <!-- Environment Details -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="browser" class="form-label">Browser</label>
+                            <input type="text" id="browser" name="browser" class="form-input" placeholder="e.g., Chrome 118.0" />
+                        </div>
+                        <div>
+                            <label for="device" class="form-label">Device/OS</label>
+                            <input type="text" id="device" name="device" class="form-input" placeholder="e.g., Windows 11, iPhone 15" />
+                        </div>
+                    </div>
+
+                    <!-- Steps to Reproduce -->
+                    <div class="mt-6">
+                        <label for="stepsToReproduce" class="form-label">
+                            Steps to Reproduce (Optional)
+                        </label>
+                        <textarea id="stepsToReproduce" name="stepsToReproduce" rows="4" class="form-input resize-y" placeholder="1. Go to...&#10;2. Click on...&#10;3. Notice that..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Auto-save Status -->
+                <div class="flex items-center justify-between bg-ocean-50 p-3 rounded-lg">
+                    <div class="flex items-center text-sm text-text-secondary">
+                        <i class="fas fa-save text-success mr-2"></i>
+                        <span id="autoSaveStatus">Draft auto-saved</span>
+                    </div>
+                    <div class="text-xs text-text-secondary">
+                        Last saved: <span id="lastSaved">--</span>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="flex flex-col sm:flex-row gap-4 pt-6 border-t border-custom">
+                    <button type="submit" class="btn-primary flex-1 flex items-center justify-center" id="submitBtn">
+                        <i class="fas fa-paper-plane mr-2"></i>
+                        Submit Issue Report
+                    </button>
+                    
+                    <div class="flex gap-3">
+                        <button type="button" class="btn-secondary flex items-center justify-center px-6" onclick="saveDraft()">
+                            <i class="fas fa-save mr-2"></i>
+                            Save Draft
+                        </button>
+                        
+                        <button type="button" class="bg-surface text-text-secondary px-6 py-3 rounded-lg font-medium hover:bg-ocean-100 transition-colors duration-200 flex items-center justify-center" onclick="clearForm()">
+                            <i class="fas fa-trash mr-2"></i>
+                            Clear
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <!-- Success Modal -->
+        <div id="successModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+            <div class="bg-white rounded-lg p-6 max-w-md mx-4 animate-fade-in">
+                <div class="text-center">
+                    <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-success bg-opacity-10 mb-4">
+                        <i class="fas fa-check text-success text-xl"></i>
+                    </div>
+                    <h3 class="text-lg font-heading font-semibold text-primary mb-2">
+                        Issue Submitted Successfully!
+                    </h3>
+                    <p class="text-text-secondary mb-4">
+                        Your issue has been submitted with ID: <span id="issueId" class="font-mono font-semibold text-primary"></span>
+                    </p>
+                    <div class="flex gap-3">
+                        <button onclick="closeModal()" class="btn-secondary flex-1">
+                            Submit Another
+                        </button>
+                        <a href="issue_details_and_list.html" class="btn-primary flex-1 text-center">
+                            View Issues
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-primary text-white mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="text-center">
+                <p class="text-accent">&copy; 2025 Issue Reporter. All Rights Reserved.</p>
+                <p class="text-sm text-ocean-300 mt-2">
+                    Helping you track and resolve issues efficiently.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Form validation and functionality
+        let autoSaveInterval;
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeForm();
+            loadDraft();
+            setupAutoSave();
+            setupCharacterCounters();
+        });
+
+        function initializeForm() {
+            const form = document.getElementById('issueForm');
+            form.addEventListener('submit', handleSubmit);
+            
+            // Real-time validation
+            const requiredFields = ['issueTitle', 'issueDescription', 'issueCategory', 'fullName', 'email'];
+            requiredFields.forEach(fieldId => {
+                const field = document.getElementById(fieldId);
+                if (field) {
+                    field.addEventListener('blur', () => validateField(fieldId));
+                    field.addEventListener('input', () => clearError(fieldId));
+                }
+            });
+
+            // Priority validation
+            const priorityInputs = document.querySelectorAll('input[name="priority"]');
+            priorityInputs.forEach(input => {
+                input.addEventListener('change', () => clearError('priority'));
+            });
+        }
+
+        function setupCharacterCounters() {
+            const titleInput = document.getElementById('issueTitle');
+            const descriptionInput = document.getElementById('issueDescription');
+            
+            titleInput.addEventListener('input', () => updateCharacterCount('title', titleInput.value.length, 100));
+            descriptionInput.addEventListener('input', () => updateCharacterCount('description', descriptionInput.value.length, 1000));
+        }
+
+        function updateCharacterCount(field, current, max) {
+            const counter = document.getElementById(`${field}Count`);
+            counter.textContent = current;
+            
+            if (current > max * 0.9) {
+                counter.classList.add('text-warning');
+            } else {
+                counter.classList.remove('text-warning');
+            }
+        }
+
+        function validateField(fieldId) {
+            const field = document.getElementById(fieldId);
+            const value = field.value.trim();
+            let isValid = true;
+            let errorMessage = '';
+
+            switch(fieldId) {
+                case 'issueTitle':
+                    if (!value) {
+                        errorMessage = 'Issue title is required';
+                        isValid = false;
+                    } else if (value.length < 5) {
+                        errorMessage = 'Issue title must be at least 5 characters';
+                        isValid = false;
+                    }
+                    break;
+                case 'issueDescription':
+                    if (!value) {
+                        errorMessage = 'Issue description is required';
+                        isValid = false;
+                    } else if (value.length < 20) {
+                        errorMessage = 'Please provide more detailed description (minimum 20 characters)';
+                        isValid = false;
+                    }
+                    break;
+                case 'issueCategory':
+                    if (!value) {
+                        errorMessage = 'Please select a category';
+                        isValid = false;
+                    }
+                    break;
+                case 'fullName':
+                    if (!value) {
+                        errorMessage = 'Full name is required';
+                        isValid = false;
+                    } else if (value.length < 2) {
+                        errorMessage = 'Please enter a valid name';
+                        isValid = false;
+                    }
+                    break;
+                case 'email':
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    if (!value) {
+                        errorMessage = 'Email address is required';
+                        isValid = false;
+                    } else if (!emailRegex.test(value)) {
+                        errorMessage = 'Please enter a valid email address';
+                        isValid = false;
+                    }
+                    break;
+            }
+
+            showError(fieldId, errorMessage);
+            return isValid;
+        }
+
+        function validatePriority() {
+            const priorityInputs = document.querySelectorAll('input[name="priority"]');
+            const isSelected = Array.from(priorityInputs).some(input => input.checked);
+            
+            if (!isSelected) {
+                showError('priority', 'Please select a priority level');
+                return false;
+            }
+            return true;
+        }
+
+        function showError(fieldId, message) {
+            const errorElement = document.getElementById(`${fieldId}Error`);
+            if (errorElement) {
+                if (message) {
+                    errorElement.textContent = message;
+                    errorElement.classList.remove('hidden');
+                } else {
+                    errorElement.classList.add('hidden');
+                }
+            }
+        }
+
+        function clearError(fieldId) {
+            showError(fieldId, '');
+        }
+
+        function handleSubmit(e) {
+            e.preventDefault();
+            
+            // Validate all fields
+            const requiredFields = ['issueTitle', 'issueDescription', 'issueCategory', 'fullName', 'email'];
+            let isFormValid = true;
+            
+            requiredFields.forEach(fieldId => {
+                if (!validateField(fieldId)) {
+                    isFormValid = false;
+                }
+            });
+            
+            if (!validatePriority()) {
+                isFormValid = false;
+            }
+            
+            if (!isFormValid) {
+                // Scroll to first error
+                const firstError = document.querySelector('.text-error:not(.hidden)');
+                if (firstError) {
+                    firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                return;
+            }
+            
+            // Generate issue ID and submit
+            const issueId = generateIssueId();
+            const formData = collectFormData();
+            formData.id = issueId;
+            formData.status = 'Open';
+            formData.submittedAt = new Date().toISOString();
+            
+            // Save to localStorage
+            saveIssue(formData);
+            
+            // Clear draft
+            localStorage.removeItem('issueDraft');
+            
+            // Show success modal
+            document.getElementById('issueId').textContent = issueId;
+            document.getElementById('successModal').classList.remove('hidden');
+            document.getElementById('successModal').classList.add('flex');
+        }
+
+        function collectFormData() {
+            const form = document.getElementById('issueForm');
+            const formData = new FormData(form);
+            const data = {};
+            
+            for (let [key, value] of formData.entries()) {
+                data[key] = value;
+            }
+            
+            return data;
+        }
+
+        function generateIssueId() {
+            const timestamp = Date.now();
+            const random = Math.floor(Math.random() * 1000);
+            return `ISS-${timestamp}-${random}`;
+        }
+
+        function saveIssue(issueData) {
+            let issues = JSON.parse(localStorage.getItem('issues') || '[]');
+            issues.push(issueData);
+            localStorage.setItem('issues', JSON.stringify(issues));
+        }
+
+        function setupAutoSave() {
+            autoSaveInterval = setInterval(saveDraft, 30000); // Auto-save every 30 seconds
+        }
+
+        function saveDraft() {
+            const formData = collectFormData();
+            localStorage.setItem('issueDraft', JSON.stringify(formData));
+            
+            const now = new Date().toLocaleTimeString();
+            document.getElementById('lastSaved').textContent = now;
+            document.getElementById('autoSaveStatus').textContent = 'Draft saved';
+            
+            // Reset status after 3 seconds
+            setTimeout(() => {
+                document.getElementById('autoSaveStatus').textContent = 'Draft auto-saved';
+            }, 3000);
+        }
+
+        function loadDraft() {
+            const draft = localStorage.getItem('issueDraft');
+            if (draft) {
+                const data = JSON.parse(draft);
+                
+                // Populate form fields
+                Object.keys(data).forEach(key => {
+                    const field = document.getElementById(key) || document.querySelector(`input[name="${key}"]`);
+                    if (field) {
+                        if (field.type === 'radio') {
+                            const radioButton = document.querySelector(`input[name="${key}"][value="${data[key]}"]`);
+                            if (radioButton) radioButton.checked = true;
+                        } else {
+                            field.value = data[key];
+                        }
+                    }
+                });
+                
+                // Update character counters
+                const titleInput = document.getElementById('issueTitle');
+                const descriptionInput = document.getElementById('issueDescription');
+                if (titleInput.value) updateCharacterCount('title', titleInput.value.length, 100);
+                if (descriptionInput.value) updateCharacterCount('description', descriptionInput.value.length, 1000);
+            }
+        }
+
+        function clearForm() {
+            if (confirm('Are you sure you want to clear all form data? This action cannot be undone.')) {
+                document.getElementById('issueForm').reset();
+                localStorage.removeItem('issueDraft');
+                
+                // Clear character counters
+                updateCharacterCount('title', 0, 100);
+                updateCharacterCount('description', 0, 1000);
+                
+                // Clear all errors
+                const errorElements = document.querySelectorAll('[id$="Error"]');
+                errorElements.forEach(element => element.classList.add('hidden'));
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('successModal').classList.add('hidden');
+            document.getElementById('successModal').classList.remove('flex');
+            clearForm();
+        }
+
+        function toggleMobileMenu() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        }
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', function() {
+            if (autoSaveInterval) {
+                clearInterval(autoSaveInterval);
+            }
+        });
+    </script>
+<script id="dhws-dataInjector" src="../public/dhws-data-injector.js"></script>
+</body>
+</html>

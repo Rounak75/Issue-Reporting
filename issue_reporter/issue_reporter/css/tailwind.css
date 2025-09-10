@@ -1,0 +1,155 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Primary Colors */
+  --color-primary: #012a4a; /* deep-navy */
+  --color-secondary: #2a6f97; /* medium-blue */
+  --color-accent: #61a5c2; /* light-blue */
+  
+  /* Background Colors */
+  --color-background: #f8fbff; /* near-white-blue */
+  --color-surface: #e8f4f8; /* light-blue-gray */
+  
+  /* Text Colors */
+  --color-text-primary: #1a1a1a; /* near-black */
+  --color-text-secondary: #4a5568; /* medium-gray */
+  
+  /* Status Colors */
+  --color-success: #10b981; /* ocean-teal */
+  --color-warning: #f59e0b; /* warm-amber */
+  --color-error: #ef4444; /* clear-red */
+  
+  /* Shadow Variables */
+  --shadow-subtle: 0 1px 3px rgba(1, 42, 74, 0.1);
+  --shadow-medium: 0 4px 6px rgba(1, 42, 74, 0.1);
+  --shadow-elevated: 0 10px 15px rgba(1, 42, 74, 0.1);
+  
+  /* Border Variables */
+  --border-color: rgba(42, 111, 151, 0.2);
+  --border-width: 1px;
+  
+  /* Animation Variables */
+  --transition-fast: 150ms ease-out;
+  --transition-normal: 200ms ease-out;
+  --transition-slow: 300ms ease-out;
+}
+
+@layer base {
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background-color: var(--color-background);
+    color: var(--color-text-primary);
+    line-height: 1.6;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  
+  .font-data {
+    font-family: 'JetBrains Mono', monospace;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-primary text-white px-6 py-3 rounded-lg font-medium transition-all duration-200 hover:bg-secondary focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2;
+    box-shadow: var(--shadow-subtle);
+  }
+  
+  .btn-secondary {
+    @apply bg-secondary text-white px-6 py-3 rounded-lg font-medium transition-all duration-200 hover:bg-accent focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2;
+    box-shadow: var(--shadow-subtle);
+  }
+  
+  .card {
+    @apply bg-surface rounded-lg p-6 transition-all duration-200;
+    box-shadow: var(--shadow-subtle);
+    border: var(--border-width) solid var(--border-color);
+  }
+  
+  .card:hover {
+    box-shadow: var(--shadow-medium);
+  }
+  
+  .form-input {
+    @apply w-full px-4 py-3 border rounded-lg bg-white text-text-primary placeholder-text-secondary transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent;
+    border-color: var(--border-color);
+  }
+  
+  .form-label {
+    @apply block text-sm font-medium text-text-primary mb-2;
+  }
+  
+  .status-indicator {
+    @apply inline-flex items-center px-3 py-1 rounded-full text-sm font-medium;
+  }
+  
+  .status-success {
+    @apply bg-success bg-opacity-10 text-success;
+  }
+  
+  .status-warning {
+    @apply bg-warning bg-opacity-10 text-warning;
+  }
+  
+  .status-error {
+    @apply bg-error bg-opacity-10 text-error;
+  }
+  
+  .loading-skeleton {
+    @apply animate-pulse bg-surface rounded;
+  }
+  
+  .micro-interaction {
+    @apply transition-all duration-150 ease-out;
+  }
+  
+  .micro-interaction:hover {
+    @apply transform scale-105;
+  }
+}
+
+@layer utilities {
+  .text-gradient {
+    background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  
+  .shadow-custom {
+    box-shadow: var(--shadow-subtle);
+  }
+  
+  .shadow-custom-medium {
+    box-shadow: var(--shadow-medium);
+  }
+  
+  .shadow-custom-elevated {
+    box-shadow: var(--shadow-elevated);
+  }
+  
+  .border-custom {
+    border: var(--border-width) solid var(--border-color);
+  }
+  
+  .transition-custom {
+    transition: var(--transition-normal);
+  }
+  
+  .transition-fast {
+    transition: var(--transition-fast);
+  }
+  
+  .transition-slow {
+    transition: var(--transition-slow);
+  }
+}
